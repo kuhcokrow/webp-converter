@@ -1,6 +1,6 @@
 {
-  "name": "next-frontend-starter",
-  "version": "0.1.0",
+  "name": "webp-converter",
+  "version": "0.5.2",
   "private": true,
   "scripts": {
     "dev": "next dev",

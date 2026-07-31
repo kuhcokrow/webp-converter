@@ -4,6 +4,8 @@ import * as React from "react";
 import { Dropzone } from "./dropzone";
 import { SettingsPanel } from "./settings-panel";
 import { FileList } from "./file-list";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { convertFile } from "@/lib/converter/convert-file";
 import { zipResults } from "@/lib/converter/zip-results";
 import { MAX_FILE_SIZE, MAX_FILES } from "@/lib/converter/types";
@@ -58,6 +60,16 @@ export function Converter() {
       if (job?.resultUrl) URL.revokeObjectURL(job.resultUrl);
       return prev.filter((j) => j.id !== id);
     });
+  };
+
+  const clearAll = () => {
+    setJobs((prev) => {
+      for (const job of prev) {
+        if (job.resultUrl) URL.revokeObjectURL(job.resultUrl);
+      }
+      return [];
+    });
+    setGlobalError(null);
   };
 
   const convertAll = async () => {
@@ -124,37 +136,70 @@ export function Converter() {
   };
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
-      <Dropzone onFiles={addFiles} disabled={isConverting} />
-      <SettingsPanel settings={settings} onChange={setSettings} disabled={isConverting} />
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <Card className="p-1.5 shadow-lg shadow-primary/5 sm:p-2">
+        <CardContent className="flex flex-col gap-6">
+          <Dropzone onFiles={addFiles} disabled={isConverting} />
+          <SettingsPanel settings={settings} onChange={setSettings} disabled={isConverting} />
+        </CardContent>
+      </Card>
 
       {globalError && (
-        <p role="alert" className="text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
           {globalError}
-        </p>
+        </div>
+      )}
+
+      {jobs.length > 0 && (
+        <div className="flex items-center justify-between px-1">
+          <h2 className="font-heading text-sm font-semibold text-muted-foreground">
+            {jobs.length} file{jobs.length === 1 ? "" : "s"}
+          </h2>
+          {doneJobs.length > 0 && (
+            <span className="text-xs text-muted-foreground">
+              {doneJobs.length} converted
+            </span>
+          )}
+        </div>
       )}
 
       <FileList jobs={jobs} onRemove={removeJob} />
 
       {jobs.length > 0 && (
-        <div className="flex gap-3">
-          <button
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
             onClick={convertAll}
             disabled={!hasConvertibleJobs || isConverting}
-            className="self-start rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground transition-colors disabled:pointer-events-none disabled:opacity-50"
+            size="lg"
+            className="px-6 shadow-md shadow-primary/25"
           >
-            {isConverting ? "Converting…" : `Convert ${jobs.length} file(s)`}
-          </button>
+            {isConverting ? "Converting…" : `Convert ${jobs.length} file${jobs.length === 1 ? "" : "s"}`}
+          </Button>
 
           {doneJobs.length > 1 && (
-            <button
+            <Button
               onClick={downloadAllAsZip}
               disabled={zipping}
-              className="self-start rounded-lg border border-border px-6 py-2 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50"
+              variant="outline"
+              size="lg"
+              className="px-6"
             >
               {zipping ? "Zipping…" : `Download all as ZIP (${doneJobs.length})`}
-            </button>
+            </Button>
           )}
+
+          <Button
+            onClick={clearAll}
+            disabled={isConverting}
+            variant="ghost"
+            size="lg"
+            className="px-6 text-muted-foreground"
+          >
+            Clear all
+          </Button>
         </div>
       )}
     </div>
