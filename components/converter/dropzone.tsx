@@ -8,9 +8,18 @@ import { ACCEPTED_MIME_TYPES } from "@/lib/converter/types";
 interface DropzoneProps {
   onFiles: (files: File[]) => void;
   disabled?: boolean;
+  accept?: string[];
+  formats?: string[];
+  label?: string;
 }
 
-export function Dropzone({ onFiles, disabled }: DropzoneProps) {
+export function Dropzone({
+  onFiles,
+  disabled,
+  accept = ACCEPTED_MIME_TYPES,
+  formats = ["JPG", "PNG", "GIF", "BMP", "TIFF", "WebP"],
+  label = "images",
+}: DropzoneProps) {
   const [isDragActive, setIsDragActive] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -23,7 +32,7 @@ export function Dropzone({ onFiles, disabled }: DropzoneProps) {
     <div
       role="button"
       tabIndex={0}
-      aria-label="Upload images by dragging and dropping or pressing Enter to browse files"
+      aria-label={`Upload ${label} by dragging and dropping or pressing Enter to browse files`}
       className={cn(
         "group relative flex flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border-2 border-dashed p-10 text-center transition-all cursor-pointer sm:p-16",
         isDragActive
@@ -70,7 +79,7 @@ export function Dropzone({ onFiles, disabled }: DropzoneProps) {
 
       <div className="flex flex-col gap-1.5">
         <p className="text-base font-semibold">
-          Drag &amp; drop images here, or{" "}
+          Drag &amp; drop {label} here, or{" "}
           <span className="text-primary underline-offset-4 group-hover:underline">
             browse
           </span>
@@ -81,7 +90,7 @@ export function Dropzone({ onFiles, disabled }: DropzoneProps) {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
-        {["JPG", "PNG", "GIF", "BMP", "TIFF", "WebP"].map((fmt) => (
+        {formats.map((fmt) => (
           <span
             key={fmt}
             className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[0.7rem] font-medium text-muted-foreground"
@@ -95,7 +104,7 @@ export function Dropzone({ onFiles, disabled }: DropzoneProps) {
         ref={inputRef}
         type="file"
         multiple
-        accept={ACCEPTED_MIME_TYPES.join(",")}
+        accept={accept.join(",")}
         className="hidden"
         onChange={(e) => {
           handleFiles(e.target.files);

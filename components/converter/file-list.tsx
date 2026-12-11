@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { X } from "lucide-react";
+import { FileText, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -32,6 +32,17 @@ function statusBadge(job: FileJob) {
 }
 
 function Thumbnail({ file }: { file: File }) {
+  if (!file.type.startsWith("image/")) {
+    return (
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <FileText className="size-5" />
+      </div>
+    );
+  }
+  return <ImageThumbnail file={file} />;
+}
+
+function ImageThumbnail({ file }: { file: File }) {
   const url = React.useMemo(() => URL.createObjectURL(file), [file]);
   React.useEffect(() => () => URL.revokeObjectURL(url), [url]);
 
