@@ -33,3 +33,5 @@ export const ACCEPTED_MIME_TYPES = [
   "image/tiff",
   "image/webp",
 ];
+
+export type DocumentDirection = "md-to-docx" | "docx-to-md";

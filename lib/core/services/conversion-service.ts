@@ -2,7 +2,7 @@ import { InvalidImageError } from "../domain/types";
 import type { ConversionInput, ConversionResult } from "../domain/types";
 import type { ImageProcessor } from "./image-processor";
 
-function sanitizeBaseName(filename: string): string {
+export function sanitizeBaseName(filename: string): string {
   const base = filename.split(/[/\\]/).pop() ?? "image";
   const withoutExt = base.replace(/\.[^.]+$/, "");
   const safe = withoutExt.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");

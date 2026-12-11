@@ -20,9 +20,19 @@ export function convertFile(
   if (settings.maxWidth) formData.set("maxWidth", String(settings.maxWidth));
   if (settings.maxHeight) formData.set("maxHeight", String(settings.maxHeight));
 
+  return uploadForConversion("/api/convert", formData, file, `${file.name}.${settings.format}`, onProgress);
+}
+
+export function uploadForConversion(
+  endpoint: string,
+  formData: FormData,
+  file: File,
+  fallbackFilename: string,
+  onProgress?: (fraction: number) => void
+): Promise<ConvertFileResult> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/convert");
+    xhr.open("POST", endpoint);
     xhr.responseType = "blob";
 
     xhr.upload.onprogress = (event) => {
@@ -53,7 +63,7 @@ export function convertFile(
       const blob = xhr.response as Blob;
       const disposition = xhr.getResponseHeader("Content-Disposition") ?? "";
       const match = disposition.match(/filename="([^"]+)"/);
-      const filename = match?.[1] ?? `${file.name}.${settings.format}`;
+      const filename = match?.[1] ?? fallbackFilename;
 
       const originalSize = Number(xhr.getResponseHeader("X-Original-Size") ?? file.size);
       const convertedSize = Number(xhr.getResponseHeader("X-Converted-Size") ?? blob.size);
